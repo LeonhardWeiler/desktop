@@ -1,43 +1,52 @@
 ---
 name: review
-description: Fresh review of the whole project; files real findings as GitHub issues and closes issues that no longer apply. No code changes. Use when the user asks for a review, audit or health check of the project.
+description: Fresh review of the whole project; files real findings as issues (GitHub or GitLab) and closes issues that no longer apply. No code changes. Use when the user asks for a review, audit or health check of the project.
 user-invocable: true
 ---
 
 # Review
 
-## 1. Analyze
+Find what is wrong or missing in the project, file it, and say honestly how far
+you looked. Look wide; the hints below are places past reviews missed, not a
+checklist to work off.
 
-- Learn purpose, stack and entry points from the repo, `CLAUDE.md` and `docs/`.
-- Scan source, config, CI, docs and tests. Judge the current code.
-- Run format, lint, test and build where that has no side effects. A broken gate
-  is a finding; do not repair it.
-- Look at bugs, security, performance, UX and UI consistency, accessibility,
-  architecture, fragile or missing tests, docs. An outdated `CLAUDE.md` is a
-  finding.
-- Walk the main user flows end to end, with errors, interruptions, invalid input
-  and destructive actions. Run the app if possible, otherwise trace the code.
+## Setup
 
-## 2. Compare with the issues
+- `git fetch --prune` and review a detached worktree at `origin/dev` if it
+  exists, else the default branch; never the local checkout. Name the commit.
+- Tracker from `git remote` (`gh` or `glab`). Templates, labels, milestone,
+  assignee and issue language come from the repo's `CLAUDE.md` and existing issues.
+- Own database, port and env; never touch the user's containers.
 
-`gh issue list --state all --limit 200 --json number,title,state,labels,body`.
+## Look
 
-- A finding an open issue already covers: update that issue if the facts
-  changed, otherwise skip it.
-- A finding a closed `wontfix` issue covers: skip it.
-- An open issue whose problem is gone: close it with a one-line reason.
+Learn what the project is for, then use it the way its users would and read
+the code the way an attacker, a tired teammate and the grader would. Run the
+gates; a broken one is a finding, and so is a green one that checks little.
 
-## 3. File
+Often missed:
 
-One issue per finding you would fix: title `area: problem`, body with what is
-wrong, where (`file:line`), and the fix. Label `bug` for defects, `enhancement`
-for improvements, `later` if it can only be done later, `blocked` if it waits on
-something outside the repo.
+- what happens on reruns, duplicates, partial failure, concurrency and
+  deletion, above all where data leaves for an outside service
+- real services instead of fakes, where credentials exist
+- whether the deployed version is the tested one
+- docs, rules and closed issues that no longer match the code
+- rules that only a text enforces, where a lint, type or test could
+- secrets and personal data in tracked files
 
-Do not file nitpicks; list them in the reply only. A finding whose fix is to keep
-things as they are is no issue.
+## File
 
-## 4. Report
+Load all issues right before filing; others file in parallel. Add new facts to
+an open issue that covers a finding; skip closed `wontfix` ones; close open
+issues whose problem is gone, with a one-line reason.
 
-The reply lists the filed, updated and closed issues with links, the nitpicks,
-and what could not be checked. Commit nothing.
+One issue per finding: what is wrong, where, and how it showed (reproduced,
+measured or read only). Name the problem, not the patch. Small findings go
+together into one checklist issue per area. Bodies go through files, never
+inline in the shell. Read back a sample afterwards: labels, milestone, assignee.
+
+## Report
+
+The reviewed commit, the issues filed, commented and closed with links, what
+you looked at and what not, and where another round would most likely find
+more. Commit nothing.
