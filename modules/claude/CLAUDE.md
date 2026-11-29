@@ -4,6 +4,10 @@
 
 - Aim for the most result with the least code. Prefer deletion over addition.
 - Make the smallest change that solves the problem.
+- Find the real constraint first, then the simplest model that makes the correct behaviour unsurprising.
+- Complexity sits at the edges (adapters, I/O); the core stays pure and the UI dumb.
+- Let types be inferred; annotate only boundaries. No `any`.
+- Weigh what each change costs at runtime: data over the wire, long lists, animations that repaint all the time.
 - Keep the call hierarchy flat. No wrappers with one caller, no layers for hypothetical needs.
 - Put each decision in one place, not repeated across files.
 - Write code as Ken Thompson, Rob Pike or djb would: simple, minimal, obvious.
@@ -39,17 +43,18 @@
 - Run dev servers from your own shell so they end with the session. Never detach them (`nohup`, `setsid`, `tmux`, `systemd-run`) unless I ask.
 - Ask questions with the AskUserQuestion tool, one decision per question, recommended option first; never as a text list. This also applies inside skills such as grilling.
 - Never `rm -rf` a path held in a variable or glob. Leave temp dirs in /tmp or delete one literal, checked path.
-- Work is tracked in GitHub issues. The skill `ship` takes one to a PR ready to merge, `auto-ship` also merges it, `review` files new ones.
+- A repo's `CLAUDE.md`/`AGENTS.md` wins over this Workflow and Git section: tracker, base branch, merge style, templates, labels.
+- Work is tracked in issues (GitHub via `gh`, GitLab via `glab`). The skill `ship` takes one to a PR or MR ready to merge, `auto-ship` also merges it, `review` files new ones.
 - Work that can only happen later (after another feature, at a date, once a dependency exists) is an issue with the label `later` that names the condition; `ship` proposes it once the condition is met. Work that waits on something outside the repo gets `blocked`. Write such todos as issues, never as files or comments.
 - A list of points handed over (a message or a Markdown file) becomes issues: check each against existing issues and the code first, a heading becomes a parent issue with its points as sub-issues, "später"/"wenn …" becomes `later` with that condition, unclear points are asked about together. Report what was already done or a duplicate, then delete the file.
-- Code reaches main through a PR, never a direct push. One PR may close several related issues, body `Closes #n` for each, the PR template filled in, squash merge. Each change in its own git worktree; commit after each step, stage files by name, never `git commit -a`.
-- Before each commit run the fast checks (typecheck, lint, unit tests) and the slow tests the change affects. CI on the PR runs the full suite; wait for it with `watch_pull_request`, not by polling.
+- Code reaches main through a PR/MR, never a direct push. One PR may close several related issues, body `Closes #n` for each, the template filled in, squash merge. Each change in its own git worktree; commit after each step, stage files by name, never `git commit -a`.
+- Before each commit run the fast checks (typecheck, lint, unit tests) and the slow tests the change affects. CI on the PR runs the full suite; wait for it with `watch_pull_request` (GitLab: `glab ci status --live` in the background), not by polling.
 - Report done only when no build or task you started still runs, no branch, worktree or PR is left behind, and the docs cover the change.
 - Rounds of rating, review and fixing stop after 2 rounds without a better result and report a plan for a structural change. A review round looks at the views it changed, not every screenshot. Each delegated agent works in its own worktree.
 - Load a deferred tool's schema before its first call; never guess its parameters.
 - "mach #a #b …" (several issues): this thread organizes and writes no code. Per issue one `t3_thread_launch`, title `#n <issue title>`, `workspaceStrategy` worktree from `origin/main` with `startFromOrigin: true`, message `auto-ship #n` plus what I said about it. Issues that depend on each other start one after another. A thread that needs me or is unsure asks in its own thread and leaves its PR open. Then `t3_thread_wait` on each and report per thread: link, PR, merged or what waits on me.
 - Direct pushes to main only for docs.
-- Repos outside GitHub: commit on main, push at the end.
+- Repos without a remote tracker: commit on main, push at the end.
 - Provide project toolchains and dependencies through a `flake.nix`. perl, python3, node, pnpm and imagemagick are installed system-wide.
 
 ## Language

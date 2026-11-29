@@ -6,73 +6,47 @@ user-invocable: true
 
 # Review
 
-## 1. Setup
+Find what is wrong or missing in the project, file it, and say honestly how far
+you looked. Look wide; the hints below are places past reviews missed, not a
+checklist to work off.
 
-- `git fetch --prune`, then review a detached worktree at the head of the
-  integration branch (`origin/dev` if the repo has one, else the default branch).
-  Never the local checkout: it may be behind. Name the reviewed commit in the report.
-- Tracker from `git remote`: `gh` for GitHub, `glab` for GitLab. Templates,
-  labels, milestone (the current sprint), assignee and language of issues come
-  from the repo's `CLAUDE.md`/`AGENTS.md` and existing issues; they override
-  the defaults below.
-- Own database, port and env for every run; never touch the user's containers.
+## Setup
 
-## 2. Analyze
+- `git fetch --prune` and review a detached worktree at `origin/dev` if it
+  exists, else the default branch; never the local checkout. Name the commit.
+- Tracker from `git remote` (`gh` or `glab`). Templates, labels, milestone,
+  assignee and issue language come from the repo's `CLAUDE.md` and existing issues.
+- Own database, port and env; never touch the user's containers.
 
-Learn purpose, stack and flows from the repo and `docs/`. Then go through every
-pass and write down per pass what was checked, so nothing ends up unlooked:
+## Look
 
-1. **Gates:** format, lint, typecheck, tests, build, dependency audit. A broken
-   gate is a finding; do not repair it. A green gate that checks almost nothing
-   (default lint preset, no test for a module) is a finding too.
-2. **Destructive and external paths:** every write, delete, sync and retry
-   against the DB or an outside service. Ask what happens with duplicates,
-   reruns, partial failure, concurrent requests, a deleted or expired remote,
-   a reconnect with another account. Write a failing script when unsure.
-3. **Input limits:** size, count, length, encoding, malformed files, missing
-   auth, foreign IDs.
-4. **User flows:** run the app and walk each flow at phone and desktop size,
-   light and dark, with errors, interruptions, double clicks and empty states.
-   Run axe.
-5. **Live services:** a fake shows only what we believe the service does. Test
-   each integration live where credentials exist (ask via `request_secret`);
-   otherwise list it under not checked.
-6. **Deploy:** the deployed version matches the tested commit; headers and
-   config on the live URL match the code.
-7. **Docs and rules:** architecture, test plan, legal pages and `CLAUDE.md`
-   against the code. Each rule in `CLAUDE.md` that a linter, type or test could
-   enforce but does not is a finding. Secrets or personal data in tracked files,
-   generated ones included.
-8. **Tracker:** closed issues whose acceptance criteria are not met, stale
-   status labels, open issues already done.
+Learn what the project is for, then use it the way its users would and read
+the code the way an attacker, a tired teammate and the grader would. Run the
+gates; a broken one is a finding, and so is a green one that checks little.
 
-## 3. Compare with the issues
+Often missed:
 
-Load all issues (open and closed), and again right before filing; others file
-in parallel.
+- what happens on reruns, duplicates, partial failure, concurrency and
+  deletion, above all where data leaves for an outside service
+- real services instead of fakes, where credentials exist
+- whether the deployed version is the tested one
+- docs, rules and closed issues that no longer match the code
+- rules that only a text enforces, where a lint, type or test could
+- secrets and personal data in tracked files
 
-- Covered by an open issue: add the new facts as a comment, otherwise skip.
-- Covered by a closed `wontfix` issue: skip.
-- An open issue whose problem is gone: close it with a one-line reason.
+## File
 
-## 4. File
+Load all issues right before filing; others file in parallel. Add new facts to
+an open issue that covers a finding; skip closed `wontfix` ones; close open
+issues whose problem is gone, with a one-line reason.
 
-One issue per finding: title `area: problem`, body with what is wrong, where
-(`file:line` on the reviewed commit), how it was shown (measured, reproduced or
-read only), the fix, and how to keep it from coming back (lint rule, test, type;
-a doc rule only as last resort). Label `bug` for defects, `enhancement` for
-improvements, `later` if it can only be done later, `blocked` if it waits on
-something outside the repo.
+One issue per finding: what is wrong, where, and how it showed (reproduced,
+measured or read only). Name the problem, not the patch. Small findings go
+together into one checklist issue per area. Bodies go through files, never
+inline in the shell. Read back a sample afterwards: labels, milestone, assignee.
 
-Small findings go together into one checklist issue per area, so none is lost.
-A finding whose fix is to keep things as they are is no issue.
+## Report
 
-Write bodies to files and pass them by file, never inline in the shell
-(backticks and umlauts break). File in dependency order and link related
-issues. Afterwards read back a sample: labels, milestone, assignee, links.
-
-## 5. Report
-
-Reply with the reviewed commit, filed, commented and closed issues with links,
-per pass what was checked, what was not checked and why, and the one next round
-that would most likely find more. Commit nothing.
+The reviewed commit, the issues filed, commented and closed with links, what
+you looked at and what not, and where another round would most likely find
+more. Commit nothing.
