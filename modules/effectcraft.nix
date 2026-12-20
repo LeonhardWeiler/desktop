@@ -3,10 +3,10 @@ let
     { appimageTools, fetchurl }:
     let
       pname = "effectcraft";
-      version = "0.26.0";
+      version = "0.27.0";
       src = fetchurl {
         url = "https://github.com/storytold/effectcraft/releases/download/v${version}/effectcraft-${version}-linux-x86_64.AppImage";
-        hash = "sha256-NLs6oo4HrZEGUTN7VkiNjyMeXo/GQ9pmeCeeZgeyXos=";
+        hash = "sha256-ajPzkvx0x/f+nGyUNvZ3PGAr/P0fnZdBHaKllKYesBc=";
       };
       contents = appimageTools.extract { inherit pname version src; };
     in
