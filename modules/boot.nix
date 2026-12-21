@@ -10,6 +10,13 @@
       boot.loader.timeout = 1;
       zramSwap.enable = true;
       zramSwap.memoryPercent = 100;
+      swapDevices = [
+        {
+          device = "/var/lib/swapfile";
+          size = 16 * 1024;
+        }
+      ];
+      systemd.user.settings.Manager.DefaultOOMPolicy = "continue";
       boot.kernel.sysctl."vm.swappiness" = 180;
       boot.kernel.sysctl."vm.page-cluster" = 0;
       hardware.bluetooth.enable = true;
