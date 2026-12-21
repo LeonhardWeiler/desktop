@@ -23,6 +23,7 @@
           }))
           ghostty
           typst
+          godot
           jq
           perl
           python3
