@@ -35,9 +35,17 @@ in
           After = [ "graphical-session.target" ];
         };
         Service = {
-          ExecStart = "${pkgs.ntfy-sh}/bin/ntfy subscribe ${url} ${pkgs.writeShellScript "ntfy-notify" ''
-            ${pkgs.libnotify}/bin/notify-send -a ntfy "''${t:-ntfy}" "$m"
-          ''}";
+          StateDirectory = "ntfy";
+          ExecStart = pkgs.writeShellScript "ntfy-notify" ''
+            last=$STATE_DIRECTORY/last
+            ${pkgs.curl}/bin/curl -fsSN --speed-limit 1 --speed-time 120 "${url}/json?since=$(cat "$last" 2>/dev/null || echo all)" |
+              while read -r line; do
+                get() { ${pkgs.jq}/bin/jq -r "$1" <<< "$line"; }
+                [ "$(get .event)" = message ] || continue
+                ${pkgs.libnotify}/bin/notify-send -a ntfy -- "$(get '.title // "ntfy"')" "$(get .message)" || exit
+                get .id > "$last"
+              done
+          '';
           Restart = "always";
           RestartSec = 10;
         };
